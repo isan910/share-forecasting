@@ -1,0 +1,9 @@
+Django==5.2.4
+pandas
+matplotlib
+scikit-learn
+prophet
+tabulate
+openpyxl
+python-dotenv==1.0.0
+social-auth-app-django

@@ -2,157 +2,893 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<title>Forecast Result - Dark Theme</title>
-<style>
-    body {
-        background-color: #121212;
-        color: #e0e0e0;
-        padding: 40px 20px;
-        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-    h2, h4 {
-        text-align: center;
-        font-weight: 700;
-        margin-bottom: 20px;
-    }
-    .result-table {
-        background-color: #1e1e1e;
-        padding: 15px;
-        border-radius: 8px;
-        overflow-x: auto;
-        margin-bottom: 30px;
-    }
-    table.table {
-        color: #e0e0e0;
-        width: 100%;
-    }
-    table.table thead th {
-        border-bottom: 2px solid #3a3a3a;
-    }
-    table.table tbody tr:nth-child(odd) {
-        background-color: #2a2a2a;
-    }
-    ul.metrics-list {
-        list-style: none;
-        padding-left: 0;
-        max-width: 500px;
-        margin: 0 auto 30px auto;
-    }
-    ul.metrics-list li {
-        background: #2a2a2a;
-        margin-bottom: 10px;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-weight: 600;
-        color: #ddd;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.6);
-    }
-    .plot-container {
-        text-align: center;
-        margin-bottom: 30px;
-    }
-    .plot-container img {
-        max-width: 100%;
-        height: auto;
-        border-radius: 12px;
-        box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
-    }
-    .btn-download, .btn-upload-again {
-        display: inline-block;
-        padding: 12px 28px;
-        margin: 5px 10px;
-        border-radius: 8px;
-        font-weight: 700;
-        border: none;
-        cursor: pointer;
-        text-decoration: none;
-        transition: background-color 0.3s ease;
-    }
-    .btn-download {
-        background-color: #0d6efd;
-        color: white;
-    }
-    .btn-download:hover {
-        background-color: #0845c3;
-    }
-    .btn-upload-again {
-        background-color: #6c757d;
-        color: #e0e0e0;
-    }
-    .btn-upload-again:hover {
-        background-color: #545b62;
-        color: white;
-    }
-    .verification {
-        text-align: center;
-        margin-bottom: 30px;
-        font-size: 1.2em;
-        font-weight: bold;
-    }
-    .verification span {
-        display: inline-block;
-        margin-top: 10px;
-        padding: 10px 20px;
-        border-radius: 8px;
-    }
-    .accurate {
-        background-color: #198754;
-        color: #fff;
-    }
-    .not-accurate {
-        background-color: #dc3545;
-        color: #fff;
-    }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forecast Result - Stock AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+       :root {
+            --bg-dark: #0f1117;
+            --card-bg: #1a1d29;
+            --text-light: #f0f2f5;
+            --text-muted: #a0aec0;
+            --primary: #3b82f6;
+            --primary-light: #60a5fa;
+            --accent: #10b981;
+            --accent-light: #34d399;
+            --warning: #f59e0b;
+            --warning-light: #fbbf24;
+            --error: #ef4444;
+            --error-light: #f87171;
+            --purple: #8b5cf6;
+            --pink: #ec4899;
+            --border-color: #2d3748;
+            --table-header: #1e2230;
+            --table-row-odd: rgba(30, 34, 48, 0.4);
+            --table-row-even: rgba(30, 34, 48, 0.7);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0c14, #141824);
+            color: var(--text-light);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+            padding-top: 80px;
+        }
+        
+        .navbar {
+            background: rgba(9, 11, 19, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff !important;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .navbar-brand i {
+            color: var(--primary);
+            margin-right: 12px;
+            font-size: 1.6rem;
+        }
+        
+        .result-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+            background: linear-gradient(120deg, rgba(26,29,41,0.8), rgba(15,17,23,0.8));
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, transparent 70%);
+            z-index: -1;
+        }
+        
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary-light), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+        }
+        
+        .page-header p {
+            font-size: 1.3rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+        
+        .ticker-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .ticker-card {
+            background: rgba(30, 34, 48, 0.6);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .ticker-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-light);
+        }
+        
+        .ticker-price {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--accent-light);
+        }
+        
+        .ticker-change {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        
+        .card {
+            background: linear-gradient(145deg, #1d212e, #171a25);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            margin-bottom: 35px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, #1e2230, #1a1d29);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 30px;
+            font-weight: 700;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            background: rgba(26, 29, 41, 0.5);
+        }
+        
+        table {
+            width: 100%;
+            color: var(--text-light);
+            border-collapse: collapse;
+            min-width: 800px;
+            font-family: 'Roboto Mono', monospace;
+        }
+        
+        thead {
+            background: linear-gradient(90deg, var(--primary), #2563eb);
+        }
+        
+        th {
+            padding: 18px 25px;
+            text-align: left;
+            font-weight: 700;
+            color: white;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+        }
+        
+        td {
+            padding: 16px 25px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+        
+        tr:nth-child(odd) {
+            background-color: var(--table-row-odd);
+        }
+        
+        tr:nth-child(even) {
+            background-color: var(--table-row-even);
+        }
+        
+        tbody tr:hover {
+            background-color: rgba(59, 130, 246, 0.15);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(145deg, #212636, #1a1d29);
+            border-radius: 18px;
+            padding: 25px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.35);
+        }
+        
+        .metric-card.accent {
+            border-left-color: var(--accent);
+        }
+        
+        .metric-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .metric-card.purple {
+            border-left-color: var(--purple);
+        }
+        
+        .metric-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 22px;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .metric-title i {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+        }
+        
+        .metric-card.accent .metric-title i {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent);
+        }
+        
+        .metric-card.warning .metric-title i {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+        
+        .metric-card.purple .metric-title i {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--purple);
+        }
+        
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #394152;
+        }
+        
+        .metric-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .metric-value {
+            font-weight: 700;
+            color: var(--text-light);
+            font-size: 1.15rem;
+        }
+        
+        .chart-container {
+            text-align: center;
+            padding: 25px;
+            background: rgba(26, 29, 41, 0.6);
+            border-radius: 18px;
+            border: 1px solid var(--border-color);
+            margin-top: 20px;
+        }
+        
+        .chart-wrapper {
+            height: 450px;
+            position: relative;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 16px 45px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Roboto Mono', monospace;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-download {
+            background: linear-gradient(90deg, var(--primary), #2563eb);
+            color: white;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+        }
+        
+        .btn-download:hover {
+            background: linear-gradient(90deg, #2563eb, var(--primary));
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.7);
+        }
+        
+        .btn-upload {
+            background: linear-gradient(90deg, var(--purple), #7c3aed);
+            color: white;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
+        }
+        
+        .btn-upload:hover {
+            background: linear-gradient(90deg, #7c3aed, var(--purple));
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.7);
+        }
+        
+        .btn-home {
+            background: linear-gradient(90deg, var(--accent), #059669);
+            color: white;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5);
+        }
+        
+        .btn-home:hover {
+            background: linear-gradient(90deg, #059669, var(--accent));
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.7);
+        }
+        
+        .signal-profit {
+            color: var(--accent-light);
+            font-weight: bold;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .signal-loss {
+            color: var(--error-light);
+            font-weight: bold;
+            background: rgba(239, 68, 68, 0.15);
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .signal-neutral {
+            color: var(--warning-light);
+            font-weight: bold;
+            background: rgba(245, 158, 11, 0.15);
+            padding: 6px 14px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        footer {
+            background: rgba(9, 11, 19, 0.9);
+            color: #a0aec0;
+            padding: 50px 0 30px;
+            margin-top: 70px;
+            border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(5px);
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        
+        .footer-section {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .footer-title {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            margin-bottom: 22px;
+            font-weight: 700;
+            position: relative;
+            padding-bottom: 12px;
+        }
+        
+        .footer-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 4px;
+        }
+        
+        .footer-links {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+        
+        .footer-links a {
+            color: #a0aec0;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.05rem;
+        }
+        
+        .footer-links a i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links a:hover {
+            color: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .footer-links a:hover i {
+            color: var(--accent);
+        }
+        
+        .social-icons {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .social-icons a {
+            color: #a0aec0;
+            font-size: 1.8rem;
+            transition: all 0.3s ease;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(26, 29, 41, 0.7);
+            border: 1px solid var(--border-color);
+        }
+        
+        .social-icons a:hover {
+            color: white;
+            background: var(--primary);
+            transform: translateY(-5px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.5);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 35px;
+            margin-top: 40px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card, .page-header {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.2s; }
+        .card:nth-child(4) { animation-delay: 0.3s; }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+            
+            .page-header h1 {
+                font-size: 2.4rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 2.1rem;
+            }
+            
+            .page-header p {
+                font-size: 1.1rem;
+            }
+            
+            .card-header {
+                font-size: 1.25rem;
+                padding: 18px 25px;
+            }
+            
+            .btn-action {
+                padding: 14px 35px;
+                font-size: 1.1rem;
+            }
+            
+            .action-buttons {
+                gap: 20px;
+            }
+            
+            th, td {
+                padding: 14px 20px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .page-header {
+                padding: 20px 15px;
+            }
+            
+            .page-header h1 {
+                font-size: 1.9rem;
+            }
+            
+            .card-header {
+                font-size: 1.15rem;
+                padding: 15px 20px;
+            }
+            
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+                margin-bottom: 10px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .ticker-card {
+                padding: 10px 20px;
+            }
+        }
+          .animated-gradient-logo .gradient-text {
+                    background: linear-gradient(270deg, #3b82f6, #10b981, #f59e0b, #8b5cf6, #ec4899, #3b82f6);
+                    background-size: 1200% 1200%;
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    animation: gradient-move 3s linear infinite;
+                    font-weight: 700;
+                    font-size: 1.8rem;
+                    letter-spacing: 0.5px;
+                    display: inline-block;
+                }
+                @keyframes gradient-move {
+                    0% { background-position: 0% 50%; }
+                    100% { background-position: 100% 50%; }
+                }
+                .nav-link.nav-animated {
+            background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b, #8b5cf6, #ec4899);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            position: relative;
+            transition: background 0.4s, transform 0.3s;
+            animation: nav-gradient-move 3s linear infinite;
+        }
+        @keyframes nav-gradient-move {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .nav-link.nav-animated:hover, .nav-link.nav-animated.active {
+            background: linear-gradient(90deg, #3a2a32ff, #8b5cf6, #10b981);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: scale(1.08) translateY(-2px);
+            animation: nav-gradient-move-hover 1.5s linear infinite;
+        }
+        @keyframes nav-gradient-move-hover {
+            0% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .nav-animated-btn {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s;
+            box-shadow: 0 2px 10px rgba(59,130,246,0.12);
+            position: relative;
+            overflow: hidden;
+        }
+        .nav-animated-btn:hover {
+            background: linear-gradient(90deg, #8b5cf6, #10b981);
+            color: #fff !important;
+            box-shadow: 0 6px 20px rgba(139,92,246,0.25);
+            transform: scale(1.07) translateY(-2px);
+        }
+    </style>
 </head>
 <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'forecasting:home' %}">
+                <span class="animated-gradient-logo">
+                    <i class="fas fa-chart-line me-2"></i>
+                    <span class="gradient-text">Stock AI</span>
+                </span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link nav-animated" href="{% url 'forecasting:home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-animated" href="#ai-forecasting">AI Forecasting</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link nav-animated active" href="#">Results</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'forecasting:upload' %}" class="btn btn-outline-light me-2 nav-animated-btn">Forecast Tool</a>
+                        <a href="{% url 'forecasting:logout' %}" class="btn btn-light nav-animated-btn">Logout</a>
+                    {% else %}
+                        <a href="{% url 'forecasting:login' %}" class="btn btn-outline-light me-2 nav-animated-btn">Login</a>
+                        <a href="{% url 'forecasting:signup' %}" class="btn btn-light nav-animated-btn">Register</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+   
 
-<h2>Forecast Result</h2>
+    <!-- Main Content -->
+    <div class="result-container">
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bold" style="background: linear-gradient(90deg, var(--primary-light), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                <i class="fas fa-chart-line me-3"></i>Forecast Results
+            </h1>
+            <p class="lead" style="background: linear-gradient(90deg, orange, white); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 600;">
+                AI-powered stock market predictions
+            </p>
+        </div>
 
-<div class="result-table">
-    {{ result_table|safe }}
-</div>
+        <!-- Result Table -->
+        <div class="card" style="animation: fadeIn 0.7s ease-out;">
+            <div class="card-header">
+            <i class="fas fa-table"></i>
+            <span style="background: linear-gradient(90deg, var(--primary-light), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">
+                Forecast Data (Next 60 Trading Days)
+            </span>
+            </div>
+            <div class="card-body">
+            <div class="table-container" style="max-height: 400px; overflow-y: auto; animation: fadeIn 1s;">
+                {{ result_table|safe }}
+            </div>
+            </div>
+        </div>
 
-<h4>Metrics</h4>
-<ul class="metrics-list">
-    {% for key, metric in metrics.items %}
-        <li><strong>{{ key }}</strong><br>
-            RMSE: {{ metric.RMSE|floatformat:2 }},
-            MAE: {{ metric.MAE|floatformat:2 }},
-            MAPE: {{ metric.MAPE|floatformat:2 }}%,
-            Accuracy (±5%): {{ metric.Accuracy_5pct|floatformat:2 }}%
-        </li>
-    {% endfor %}
-</ul>
+        <!-- Metrics -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calculator"></i>
+                <span style="background: linear-gradient(90deg, var(--primary-light), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">
+                    Performance Metrics
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-title">LSTM Model</div>
+                        <div class="metric-row">
+                            <span class="metric-label">RMSE</span>
+                            <span class="metric-value">{{ metrics.LSTM.RMSE|floatformat:2 }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">MAE</span>
+                            <span class="metric-value">{{ metrics.LSTM.MAE|floatformat:2 }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">MAPE</span>
+                            <span class="metric-value">{{ metrics.LSTM.MAPE|floatformat:2 }}%</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Accuracy (±5%)</span>
+                            <span class="metric-value">{{ metrics.LSTM.Accuracy_5pct|floatformat:2 }}%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card accent">
+                        <div class="metric-title">Prophet Model</div>
+                        <div class="metric-row">
+                            <span class="metric-label">RMSE</span>
+                            <span class="metric-value">{{ metrics.Prophet.RMSE|floatformat:2 }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">MAE</span>
+                            <span class="metric-value">{{ metrics.Prophet.MAE|floatformat:2 }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">MAPE</span>
+                            <span class="metric-value">{{ metrics.Prophet.MAPE|floatformat:2 }}%</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Accuracy (±5%)</span>
+                            <span class="metric-value">{{ metrics.Prophet.Accuracy_5pct|floatformat:2 }}%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card warning">
+                        <div class="metric-title">Combined Forecast</div>
+                        <div class="metric-row">
+                            <span class="metric-label">Forecast Days</span>
+                            <span class="metric-value">7 days</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Forecast Start</span>
+                            <span class="metric-value">{{ result_table_data.0.Date }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Forecast End</span>
+                            <span class="metric-value">{{ result_table_data.6.Date }}</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="metric-label">Average Change</span>
+                            <span class="metric-value">
+                                {% with signals=result_table_data|slice:":7"|join:"" %}
+                                {% if "Profit" in signals %}↑{% elif "Loss" in signals %}↓{% else %}→{% endif %}
+                                {% endwith %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-{% if verification %}
-<div class="verification">
-    <h4>Next Day Verification</h4>
-    <div>
-        Predicted: {{ verification.Predicted|floatformat:2 }} |
-        Actual: {{ verification.Actual|floatformat:2 }} |
-        Error: {{ verification.Error|floatformat:2 }}%
+        <!-- Plot -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-chart-line"></i>
+                <span style="background: linear-gradient(90deg, var(--primary-light), var(--accent-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700;">
+                    Forecast Visualization
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="plot-container">
+                    <img src="{{ plot_url }}" alt="Stock forecast chart" class="plot-img">
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'forecasting:download_csv' %}" class="btn-action btn-download">
+                <i class="fas fa-download"></i>Download Full Report
+            </a>
+            <a href="{% url 'forecasting:upload' %}" class="btn-action btn-upload">
+                <i class="fas fa-upload"></i>Upload New Data
+            </a>
+            <a href="{% url 'forecasting:home' %}" class="btn-action btn-download">
+                <i class="fas fa-home"></i>Return to Home
+            </a>
+        </div>
     </div>
-    <div>
-        {% if verification.Result == '✅ Accurate' %}
-            <span class="accurate">{{ verification.Result }}</span>
-        {% else %}
-            <span class="not-accurate">{{ verification.Result }}</span>
-        {% endif %}
-    </div>
-</div>
-{% endif %}
 
-<div class="plot-container">
-    <h4>Forecast Plot</h4>
-    <img src="{{ plot_url }}" alt="Forecast plot" />
-</div>
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4 class="footer-title">Stock AI Forecasting</h4>
+                <p>Advanced machine learning algorithms for stock market predictions.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Quick Links</h4>
+                <ul class="footer-links">
+                    <li><a href="{% url 'forecasting:home' %}">Home</a></li>
+                    <li><a href="#ai-forecasting">AI Forecasting</a></li>
+                    <li><a href="{% url 'forecasting:upload' %}">Forecasting Tool</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Resources</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Tutorials</a></li>
+                    <li><a href="#">Support Center</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4 class="footer-title">Contact</h4>
+                <ul class="footer-links">
+                    <li><i class="fas fa-envelope me-2"></i> support@stockai.com</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; {% now "Y" %} Stock AI Forecasting. All rights reserved.</p>
+        </div>
+    </footer>
 
-<div class="text-center">
-    <a href="{% url 'download_result' %}" class="btn-download">Download Results as CSV</a>
-    <a href="{% url 'upload_file' %}" class="btn-upload-again">Upload Another File</a>
-</div>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

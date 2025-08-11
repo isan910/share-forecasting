@@ -19,6 +19,9 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',include('forecasting.urls'))
+    path('',include('forecasting.urls')),
+    
+    path('auth/', include('social_django.urls', namespace='social')),
+    path('accounts/', include('django.contrib.auth.urls')),  # For login/logout/password reset
    
 ]
